@@ -32,7 +32,7 @@ Run `npm run build` after a change and fix any errors before presenting the work
 
 - **Stack**: Next.js 16 App Router, React 19, Tailwind v4.
 - **Content**: `shared/cms.ts` reads monore's `api/works` (released works only) and converts `uploaded-time` to ms, keeping the milliseconds the sort needs (`upload-time`); `shared/preprocess.ts` hides tattoos by kind, since they are released (`release-state`); and `shared/metadataStore.ts` caches the read under the `cms-content` tag.
-- **Images**: the endpoint answers each work's `src` from `imgUrl`, a full-size WebP on `img.xaxis.app`, served by the image bundle `works/.monore/img.xabundle`; `shared/image.ts` builds the sized variant URLs from it, and `app/AssetImage.tsx` renders them. A work whose image monore makes no variants of (no detected size, or past 50 megapixels) answers no `src`, and the site drops it.
+- **Images**: the endpoint answers each work's `src` from `imgUrl`, a full-size WebP on `img.monore.app`, served by the image bundle `works/.monore/main.img`; `shared/image.ts` builds the sized variant URLs from it, and `app/AssetImage.tsx` renders them. A work whose image monore makes no variants of (no detected size, or past 50 megapixels) answers no `src`, and the site drops it.
 - **Routes**:
   - `app/(detailed)/` — the main gallery: filtering, navigation, and an expanded work modal.
   - `app/(slideshow)/` — slideshow and grid presentation.
@@ -42,10 +42,10 @@ Run `npm run build` after a change and fix any errors before presenting the work
 
 ## Environment
 
-- `XAXIS_WORKS_URL` — the works endpoint (`shared/cms.ts`): `https://xaxis.app/api/alikro-art/works` in production. Use the apex: it is xaxis's canonical host, and `fetch` drops `Authorization` on a cross-origin redirect.
-- `XAXIS_SITE_KEY` — the bearer secret for that endpoint: a credential of the principal `/alikro-art/keys/site.xabundle`.
+- `XAXIS_WORKS_URL` — the works endpoint (`shared/cms.ts`): `https://monore.app/api/alikro-art/works` in production. Use the apex: it is monore's canonical host, and `fetch` drops `Authorization` on a cross-origin redirect.
+- `XAXIS_SITE_KEY` — the bearer secret for that endpoint: a credential of the principal `/alikro-art/keys/site.iam`.
 - `XAXIS_WEBHOOK_SECRET` — the token monore's hook `alikro-art-site` sends as `Authorization: Bearer …` with its POSTs of `{ commit, paths }` to `https://www.alikro.art/api/revalidate`: the `www` host, since the hook doesn't follow the apex's redirect (`webhook-host`).
-- `NEXT_PUBLIC_XAXIS_URL` — monore's base URL for edit links (`shared/href.ts`, `app/(detailed)/console/page.tsx`): `https://xaxis.app`.
+- `NEXT_PUBLIC_XAXIS_URL` — monore's base URL for edit links (`shared/href.ts`, `app/(detailed)/console/page.tsx`): `https://monore.app`.
 
 ## Coding preferences
 
