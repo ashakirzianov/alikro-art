@@ -12,24 +12,11 @@ export type AssetMetadata = {
     material?: string,
     tags?: string[],
 }
-export type AssetMetadataUpdate = Omit<
-    AssetMetadata,
-    'src' | 'width' | 'height' | 'uploaded'
->
 
 export type AssetKind = string
 export type AssetTag = string
 
 export type AssetSize = `${number}x${number}`
-
-export function assetMetadataUpdate(asset: AssetMetadata): AssetMetadataUpdate {
-    const { width, height, uploaded, src, ...update } = asset
-    return update
-}
-
-export function assetSrc(asset: AssetMetadata) {
-    return asset.src
-}
 
 export function assetAlt(asset: AssetMetadata) {
     return `${asset.title} (${asset.year})`
