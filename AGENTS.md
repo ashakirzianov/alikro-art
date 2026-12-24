@@ -26,7 +26,7 @@ Run `npm run build` after a change and fix any errors before presenting the work
 
 - `npm run dev` — development server.
 - `npm run build`, `npm run start` — production build and server.
-- `npm run lint` — broken since Next 16 removed `next lint`: `/aplusaequals/alikro-art/tasks/lint-script-broken.task`.
+- `npm run lint` — ESLint over the repo. It still fails on a backlog of React hooks findings whose fixes would change behaviour; don't add to it.
 
 ## Map
 
@@ -36,9 +36,8 @@ Run `npm run build` after a change and fix any errors before presenting the work
 - **Routes**:
   - `app/(detailed)/` — the main gallery: filtering, navigation, and an expanded work modal.
   - `app/(slideshow)/` — slideshow and grid presentation.
-  - `app/api/` — `og` (OpenGraph images), `revalidate` (monore's hook, checked by its bearer token, which revalidates `cms-content`) and `revalidate/[tag]` (crow's hook, until crow retires).
+  - `app/api/` — `og` (OpenGraph images) and `revalidate` (monore's hook, checked by its bearer token, which revalidates `cms-content`).
 - **Shared logic**: `shared/` holds the CMS client, the asset (work), tag and collection types, metadata helpers, query parsing and small utilities. Frontend code reads from `shared/` rather than reimplementing fetches.
-- **Crow leftovers and dead code** retire with crow, listed in `/aplusaequals/alikro-art/tasks/retire-crow-after-cutover.task`: the `[tag]` revalidate route, the crow env vars, the import script and `assets.json`, the S3 and Redis dependencies, `WorkModalOld.tsx` and `app/(detailed)/common.ts`. Don't build on them.
 
 ## Environment
 
@@ -63,4 +62,3 @@ Tailwind v4 with PostCSS. Use only the colors defined in `app/globals.css` (e.g.
 ## Related projects
 
 - `../xaxis` — the CMS. The site reads `api/works` under `/alikro-art/`, edit links open its files' pages (`/b/alikro-art/works/…`), and its hook `alikro-art-site` posts to `/api/revalidate` after a landing under `/alikro-art/`. When touching the read path, the image URL grammar, the webhook route or the edit links, check `../xaxis` and the files under `/alikro-art/`.
-- `../crow-cms` — the previous CMS, retiring from about 2026-10-21. Until then its hook still calls `/api/revalidate/[tag]`, so coordinate with `../crow-cms` before touching that route.
