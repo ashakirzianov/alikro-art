@@ -90,7 +90,6 @@ function NavigationTileView({ tile }: {
     return (
         <nav className="flex flex-col gap-0 items-end px-0 py-0 lg:px-4 lg:py-1 border-accent border-y-2 sm:border-2 lg:border-4">
             {tile.links.map((link, index) => {
-                const last = index === tile.links.length - 1
                 return <span key={index}>
                     <Link
                         key={index}
@@ -104,7 +103,6 @@ function NavigationTileView({ tile }: {
                     >
                         {link.title}
                     </Link>
-                    {/* {!last && <span>,&nbsp;</span>} */}
                 </span>
             })}
         </nav>

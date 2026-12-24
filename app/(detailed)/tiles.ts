@@ -123,12 +123,7 @@ async function tilesForYear(year: string): Promise<GalleryTile[]> {
         kind: 'asset',
         asset,
     }))
-    const header: GalleryTile = {
-        kind: 'section',
-        title: year,
-    }
     const navigation = [
-        // header,
         await getYearNavigationTile(year),
         getMainPageTile(),
         getKindNavigationTile(undefined),
@@ -149,12 +144,7 @@ async function tilesForMaterial(material: string): Promise<GalleryTile[]> {
         kind: 'asset',
         asset,
     }))
-    const header: GalleryTile = {
-        kind: 'section',
-        title: material,
-    }
     const navigation = [
-        // header,
         await getMaterialNavigationTile(material),
         getMainPageTile(),
         getKindNavigationTile(undefined),
@@ -268,55 +258,4 @@ function getAboutTile(): GalleryTile {
         title: 'about',
         href: hrefForAbout(),
     }
-}
-
-type SectionData = {
-    title: string,
-    id?: string,
-    href?: string,
-}
-type SectionDataFn = (year: number | undefined, idx: number) => SectionData
-function makeTilesWithYearSections(assets: AssetMetadata[], sectionData: SectionDataFn): GalleryTile[] {
-    const byYear = groupAssetsByYear(assets)
-    const tiles: GalleryTile[] = []
-    byYear.forEach((group, idx) => {
-        const section = sectionData(group.year, idx)
-        tiles.push({
-            kind: 'section',
-            title: section.title,
-            id: section.id,
-            href: section.href,
-        })
-        group.assets.forEach(asset => {
-            tiles.push({
-                kind: 'asset',
-                asset,
-            })
-        })
-    })
-    return tiles
-}
-
-function groupAssetsByYear(assets: AssetMetadata[]) {
-    const byYear: Record<number, AssetMetadata[]> = {
-    }
-    assets.forEach(asset => {
-        const year = asset.year
-        const key: number = year !== undefined ? year : 0
-        if (byYear[key] === undefined) {
-            byYear[key] = []
-        }
-        byYear[key].push(asset)
-    })
-    const entries = Object.entries(byYear)
-    entries.sort((a, b) => {
-        return Number(b[0]) - Number(a[0])
-    })
-    return entries.map(([year, assets]) => {
-        const yearNumber = Number(year)
-        return {
-            year: yearNumber !== 0 ? yearNumber : undefined,
-            assets,
-        }
-    })
 }
