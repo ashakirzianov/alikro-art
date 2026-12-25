@@ -10,7 +10,8 @@ const inter = Inter({ subsets: ['latin'] })
 const title = 'Alikro'
 const description = `Alikro, an artist.`
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL ?? 'http://alikro.art'),
+  // `www`, since the apex redirects and not every scraper follows
+  metadataBase: new URL('https://www.alikro.art'),
   title,
   description,
 
