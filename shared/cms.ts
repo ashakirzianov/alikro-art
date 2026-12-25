@@ -8,9 +8,7 @@ export async function fetchAllAssetMetadata(): Promise<AssetMetadata[]> {
     if (!url || !key) {
         throw new Error('XAXIS_WORKS_URL and XAXIS_SITE_KEY must both be set')
     }
-    const res = await fetch(url, {
-        headers: { Authorization: `Bearer ${key}` },
-    })
+    const res = await fetchRetryingRefusals({ url, key })
     if (!res.ok) {
         throw new Error(`Fetching works failed: ${res.status} ${res.statusText}`)
     }
@@ -24,6 +22,36 @@ export async function fetchAllAssetMetadata(): Promise<AssetMetadata[]> {
         throw new Error(`Fetching works answered ${works.length} works, none with an image`)
     }
     return assets
+}
+
+// monore runs a few evaluations at once and refuses the rest with a 429, by design, and after a revalidation
+// every process of the site asks at once. The waits sum to at most 6.5 s, inside Vercel's 10 s for a function,
+// and are random so that the refused don't ask again together.
+const RETRY_WAITS_MS = [500, 1000, 2000, 3000]
+
+async function fetchRetryingRefusals({ url, key }: {
+    url: string,
+    key: string,
+}): Promise<Response> {
+    for (const wait of RETRY_WAITS_MS) {
+        const res = await fetchWorks({ url, key })
+        if (res.status !== 429) {
+            return res
+        }
+        await new Promise(resolve => setTimeout(resolve, wait * (0.5 + Math.random() / 2)))
+    }
+    return fetchWorks({ url, key })
+}
+
+function fetchWorks({ url, key }: {
+    url: string,
+    key: string,
+}) {
+    return fetch(url, {
+        headers: { Authorization: `Bearer ${key}` },
+        // Next answers a repeated fetch from the first one's response, the 429 too, unless it carries a signal
+        signal: new AbortController().signal,
+    })
 }
 
 // The shape `api/works` answers with: absent values are `null`
