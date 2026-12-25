@@ -14,6 +14,7 @@ export function OpenWorkLink({ assetId, pathname, children }: {
     return <Link
         href={href}
         className="block"
+        prefetch={false}
         onNavigate={e => {
             e.preventDefault()
             window.history.pushState({ gallery: pathname }, '', href)

@@ -3,6 +3,7 @@ import { hrefForAsset, hrefForMaterial, hrefForYear } from "@/shared/href"
 import { parseMaterialString } from "@/shared/material"
 import clsx from "clsx"
 import Link from "next/link"
+import { HoverPrefetchLink } from "./HoverPrefetchLink"
 
 export function AssetDescription({ asset, pathname, responsive }: {
     asset: AssetMetadata,
@@ -11,9 +12,9 @@ export function AssetDescription({ asset, pathname, responsive }: {
 }) {
     return (
         <>
-            <Link href={hrefForAsset({ assetId: asset.id, pathname })} className="hover:underline">
+            <HoverPrefetchLink href={hrefForAsset({ assetId: asset.id, pathname })} className="hover:underline">
                 {asset.title ?? 'Untitled'}
-            </Link>
+            </HoverPrefetchLink>
             {asset.year !== undefined && <span className={clsx({
                 'hidden sm:inline': responsive,
             })}>

@@ -198,7 +198,7 @@ function RoundButton({ href, label, className, onClick, children }: {
 }) {
     return <Link
         href={href}
-
+        prefetch={false}
         className={`p-2 text-accent rounded-full transition-all duration-150 hover:scale-110 ${className ? ` ${className}` : ''}`}
         aria-label={label}
         onClick={onClick}
