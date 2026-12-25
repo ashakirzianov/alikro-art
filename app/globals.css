@@ -26,6 +26,17 @@
     display: none;
 }
 
+/* The landing's rows, moved by the slider's scroll: `AssetLine` in app/(slideshow)/DynamicLayout.tsx */
+@keyframes landing-row {
+    to { transform: translateX(var(--landing-row-travel)); }
+}
+@supports (timeline-scope: --landing-slider) {
+    .landing-row {
+        animation: landing-row 1ms linear both;
+        animation-timeline: --landing-slider;
+    }
+}
+
 @layer base {
   *,
   ::after,

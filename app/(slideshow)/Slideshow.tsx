@@ -1,6 +1,6 @@
 'use client'
 import dynamic from 'next/dynamic'
-import { ReactNode, useMemo, useState } from "react"
+import { ReactNode, useMemo, useRef } from "react"
 import { BehanceLink, InstagramLink, MailLink } from "@/app/(detailed)/about/SocialLinks"
 import { Slider } from "./Slider"
 import { AssetMetadata } from "@/shared/asset"
@@ -20,7 +20,7 @@ export type SlideData = {
 function Slideshow({ slides }: {
     slides: SlideData[],
 }) {
-    const [scroll, setScroll] = useState(0)
+    const sliderRef = useRef<HTMLDivElement>(null)
     const aspect = useAspectRatio()
     const layoutSlides = useMemo(() => slides.map(
         (s, slideIndex) => s.assets.map(a => ({
@@ -29,16 +29,6 @@ function Slideshow({ slides }: {
             slideIndex,
         }))
     ), [slides])
-    let ticking = false
-    function handleScroll(value: number) {
-        if (!ticking) {
-            window.requestAnimationFrame(() => {
-                setScroll(value)
-                ticking = false
-            })
-            ticking = true
-        }
-    }
     const corner = <div className="flex flex-row">
         <div className="bg-accent hover:bg-white">
             <div className="p-4 invert brightness-0 hover:invert-0 hover:brightness-0">
@@ -59,6 +49,8 @@ function Slideshow({ slides }: {
     return <div style={{
         display: 'grid',
         gridTemplateAreas: 'center',
+        // The rows are the slider's siblings, so its timeline is named here for them to find
+        timelineScope: '--landing-slider',
     }}>
         <div className="flex flex-col" style={{
             width: '100svw',
@@ -72,14 +64,14 @@ function Slideshow({ slides }: {
                 // fractions={[30, 40, 30]}
                 // fractions={[25, 50, 25]}
                 fractions={[50, 30, 20]}
-                scroll={scroll}
+                sliderRef={sliderRef}
             />
         </div>
         <div style={{
             gridArea: 'center',
             zIndex: 2,
         }}>
-            <Slider onScroll={handleScroll}>
+            <Slider ref={sliderRef}>
                 {
                     slides.map((slide, idx) => {
                         const { title, href, includeLinks } = slide

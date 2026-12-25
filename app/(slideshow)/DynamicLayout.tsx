@@ -2,17 +2,17 @@ import { AssetImage } from "@/app/AssetImage"
 import { assetHeight, AssetMetadata, assetWidth } from "@/shared/asset"
 import { hrefForAssetModal } from "@/shared/href"
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { CSSProperties, RefObject, useEffect, useRef, useState } from "react"
 
 export type SlideAsset = AssetMetadata & { pathname: string, slideIndex: number }
 
 export function DynamicLayout({
-    slides, aspect, fractions, scroll,
+    slides, aspect, fractions, sliderRef,
 }: {
     slides: SlideAsset[][],
     aspect: number,
     fractions: readonly [number, number, number],
-    scroll: number,
+    sliderRef: RefObject<HTMLDivElement | null>,
 }) {
     const [one, two, three] = fractions
     const lines = computeLines({
@@ -23,13 +23,15 @@ export function DynamicLayout({
     return <>
         <AssetLine
             assets={lines[1]}
-            scroll={scroll * aspect}
+            slideCount={slides.length}
+            sliderRef={sliderRef}
             fraction={two}
             aspect={aspect}
         />
         <AssetLine
             assets={lines[0]}
-            scroll={scroll * aspect}
+            slideCount={slides.length}
+            sliderRef={sliderRef}
             fraction={one}
             aspect={aspect}
             direction="right"
@@ -37,21 +39,38 @@ export function DynamicLayout({
         />
         <AssetLine
             assets={lines[2]}
-            scroll={scroll * aspect}
+            slideCount={slides.length}
+            sliderRef={sliderRef}
             fraction={three}
             aspect={aspect}
         />
     </>
 }
 
-function AssetLine({ assets, scroll, fraction, aspect, direction, priority }: {
+// A row moves sideways by `aspect` pixels for each pixel the slider scrolls. The `landing-row` class in globals.css
+// does it on the slider's scroll timeline, off the main thread; where that is missing, the effect does the same.
+function AssetLine({ assets, slideCount, sliderRef, fraction, aspect, direction, priority }: {
     assets: SlideAsset[],
-    scroll: number,
+    slideCount: number,
+    sliderRef: RefObject<HTMLDivElement | null>,
     fraction: number
     aspect: number
     direction?: 'left' | 'right',
     priority?: boolean,
 }) {
+    const rowRef = useRef<HTMLDivElement>(null)
+    const travel = direction === 'right' ? aspect : -aspect
+    useEffect(() => {
+        if (CSS.supports('timeline-scope: --landing-slider')) return
+        const slider = sliderRef.current!
+        const row = rowRef.current!
+        function moveRow() {
+            row.style.transform = `translateX(${slider.scrollTop * travel}px)`
+        }
+        moveRow()
+        slider.addEventListener('scroll', moveRow, { passive: true })
+        return () => slider.removeEventListener('scroll', moveRow)
+    }, [sliderRef, travel])
     if (direction === 'right') {
         assets = [...assets].reverse()
     }
@@ -60,12 +79,11 @@ function AssetLine({ assets, scroll, fraction, aspect, direction, priority }: {
         overflow: 'hidden',
         width: '100%',
     }}>
-        <div className="flex flex-row flex-nowrap" style={{
+        <div ref={rowRef} className="landing-row flex flex-row flex-nowrap" style={{
             justifyContent: direction === 'right' ? 'flex-end' : 'flex-start',
             height,
-            position: 'relative',
-            left: direction === 'right' ? scroll : -scroll,
-        }}>
+            '--landing-row-travel': `calc(${travel} * ${slideCount - 1} * 100svh)`,
+        } as CSSProperties}>
             {assets.map((asset) => {
                 const imageAspect = assetWidth(asset) / assetHeight(asset)
                 const vw = Math.ceil(imageAspect / aspect * fraction)

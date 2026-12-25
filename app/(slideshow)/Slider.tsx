@@ -1,23 +1,18 @@
-import { Children, ReactNode } from "react"
+import { Children, ReactNode, RefObject } from "react"
 
-export function Slider({ children, onScroll }: {
+export function Slider({ ref, children }: {
+    ref: RefObject<HTMLDivElement | null>,
     children: ReactNode[],
-    onScroll?: (value: number) => void,
 }) {
-    return <div style={{
+    return <div ref={ref} style={{
+        scrollTimeline: '--landing-slider y',
         scrollSnapType: 'y mandatory',
         height: '100svh',
         maxHeight: '100svh',
         overflowX: 'hidden',
         overflowY: 'auto',
         scrollPaddingTop: '0svh',
-    }}
-        onScroll={e => {
-            if (onScroll) {
-                onScroll(e.currentTarget.scrollTop)
-            }
-        }}
-    >
+    }}>
         {Children.map(children, (child, idx) =>
             <section key={idx} style={{
                 scrollSnapAlign: 'start',
