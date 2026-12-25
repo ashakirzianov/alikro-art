@@ -84,15 +84,17 @@ function NavigationTileView({ tile }: {
     tile: GalleryTileNavigation,
 }) {
     return (
-        <nav className="flex flex-col gap-0 items-end px-0 py-0 lg:px-4 lg:py-1 border-accent border-y-2 sm:border-2 lg:border-4">
+        <nav className="@container flex flex-col gap-0 items-end px-0 py-0 lg:px-4 lg:py-1 border-accent border-y-2 sm:border-2 lg:border-4">
             {tile.links.map((link, index) => {
                 return <span key={index}>
                     <Link
                         key={index}
                         scroll={true}
                         href={link.href}
+                        // Capped at 18% of the tile's width, where the longest word, `illustrations`, still fits
                         className={clsx(
-                            'text-lg sm:text-3xl lg:text-6xl', {
+                            'text-[min(1.125rem,18cqi)] sm:text-[min(1.875rem,18cqi)] lg:text-[min(3.75rem,18cqi)]',
+                            'leading-normal sm:leading-tight lg:leading-none', {
                             'text-secondary bg-accent': link.selected,
                             'text-accent hover:text-secondary hover:bg-accent': !link.selected,
                         })}
