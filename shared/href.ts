@@ -57,6 +57,6 @@ export function hrefForConsole({ assetId }: {
 } = {}): string {
     const base = process.env.NEXT_PUBLIC_XAXIS_URL
     return assetId
-        ? `${base}/b/alikro-art/works/${assetId}.md?open`
-        : `${base}/b/alikro-art/works`
+        ? `${base}/alikro-art/works/${assetId}.md`
+        : `${base}/alikro-art/works`
 }

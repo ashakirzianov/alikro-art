@@ -61,4 +61,4 @@ Tailwind v4 with PostCSS. Use only the colors defined in `app/globals.css` (e.g.
 
 ## Related projects
 
-- `../xaxis` — the CMS. The site reads `api/works` under `/alikro-art/`, edit links open its files' pages (`/b/alikro-art/works/…`), and its hook `alikro-art-site` posts to `/api/revalidate` after a landing under `/alikro-art/`. When touching the read path, the image URL grammar, the webhook route or the edit links, check `../xaxis` and the files under `/alikro-art/`.
+- `../xaxis` — the CMS. The site reads `api/works` under `/alikro-art/`, edit links open its files' pages (`/alikro-art/works/…`), and its hook `alikro-art-site` posts to `/api/revalidate` after a landing under `/alikro-art/`. When touching the read path, the image URL grammar, the webhook route or the edit links, check `../xaxis` and the files under `/alikro-art/`.
