@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 const PRELOAD_BUFFER = 3
+const SCROLL_SETTLE_MS = 120
 
 export function Carousel({
     count, currentIndex, onIndexChange, renderCell,
@@ -64,8 +65,22 @@ export function Carousel({
             onIndexChangeRef.current(newIdx)
         }
 
-        el.addEventListener('scrollend', handleScrollEnd)
-        return () => el.removeEventListener('scrollend', handleScrollEnd)
+        if ('onscrollend' in window) {
+            el.addEventListener('scrollend', handleScrollEnd)
+            return () => el.removeEventListener('scrollend', handleScrollEnd)
+        }
+
+        // Safari before 26.2 has no `scrollend`: the scroll has settled once it stops firing
+        let settleTimer: ReturnType<typeof setTimeout> | undefined
+        function handleScroll() {
+            clearTimeout(settleTimer)
+            settleTimer = setTimeout(handleScrollEnd, SCROLL_SETTLE_MS)
+        }
+        el.addEventListener('scroll', handleScroll, { passive: true })
+        return () => {
+            clearTimeout(settleTimer)
+            el.removeEventListener('scroll', handleScroll)
+        }
     }, [count])
 
     // Keyboard navigation
