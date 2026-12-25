@@ -1,8 +1,8 @@
 import { AssetImage } from "@/app/AssetImage"
 import { assetHeight, AssetMetadata, assetWidth } from "@/shared/asset"
 import { hrefForAssetModal } from "@/shared/href"
-import Link from "next/link"
-import { CSSProperties, RefObject, useEffect, useRef, useState } from "react"
+import Link, { useLinkStatus } from "next/link"
+import { CSSProperties, RefObject, useEffect, useRef } from "react"
 
 export type SlideAsset = AssetMetadata & { pathname: string, slideIndex: number }
 
@@ -146,11 +146,6 @@ function AssetCell({ asset, sizes, priority, loading }: {
     priority: boolean,
     loading: 'eager' | 'lazy',
 }) {
-    const [navigating, setNavigating] = useState(false)
-    useEffect(() => {
-        setNavigating(false)
-        return () => { setNavigating(false) }
-    })
     return <div style={{
         aspectRatio: `${assetWidth(asset)} / ${assetHeight(asset)}`,
         height: '100%',
@@ -160,7 +155,7 @@ function AssetCell({ asset, sizes, priority, loading }: {
             pathname: asset.pathname,
             assetId: asset.id,
             includeHash: true,
-        })} data-asset-id={asset.id} onClick={() => setNavigating(true)}>
+        })} data-asset-id={asset.id}>
             <AssetImage
                 asset={asset} sizes={sizes}
                 priority={priority}
@@ -169,22 +164,31 @@ function AssetCell({ asset, sizes, priority, loading }: {
                     width: '100%',
                     height: '100%',
                 }} />
+            <OpeningSpinner />
         </Link>
-        {navigating && <div style={{
-            position: 'absolute',
-            inset: 0,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            background: 'rgba(0, 0, 0, 0.3)',
-        }}>
-            <div className="text-accent animate-spin" style={{
-                width: 32,
-                height: 32,
-                border: '3px solid currentColor',
-                borderTopColor: 'transparent',
-                borderRadius: '50%',
-            }} />
-        </div>}
+    </div>
+}
+
+// Shows over a picture from the click until its gallery arrives; `useLinkStatus` reads the `Link` around it
+function OpeningSpinner() {
+    const { pending } = useLinkStatus()
+    if (!pending) {
+        return null
+    }
+    return <div style={{
+        position: 'absolute',
+        inset: 0,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        background: 'rgba(0, 0, 0, 0.3)',
+    }}>
+        <div className="text-accent animate-spin" style={{
+            width: 32,
+            height: 32,
+            border: '3px solid currentColor',
+            borderTopColor: 'transparent',
+            borderRadius: '50%',
+        }} />
     </div>
 }
