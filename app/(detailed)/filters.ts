@@ -1,7 +1,6 @@
-import { getKindCollections, getSelectedCollections } from "@/shared/collection"
-import { hrefForCollection, hrefForMaterial, hrefForTag, hrefForYear } from "@/shared/href"
+import { hrefForMaterial, hrefForYear } from "@/shared/href"
 import { parseMaterialString } from "@/shared/material"
-import { getAssetsForCollection, getAssetsForMaterial, getAssetsForTag, getAssetsForYear, getUniqueMaterials, getUniqueTags, getUniqueYears } from "@/shared/metadataStore"
+import { getAssetsForCollection, getAssetsForMaterial, getAssetsForTag, getAssetsForYear, getUniqueMaterials, getUniqueYears } from "@/shared/metadataStore"
 
 export type FilterLink = {
     title: string,
@@ -13,32 +12,6 @@ export type Filters = {
     tag: FilterLink[],
     material: FilterLink[],
     year: FilterLink[],
-}
-export async function getFilters(): Promise<Filters> {
-    const [tag, material, year] = await Promise.all([
-        getTagFilters(), getMaterialFilters(), getYearFilters(),
-    ])
-    const collection: FilterLink[] = getCollectionFilters()
-    return {
-        collection, tag, material, year,
-    }
-}
-
-export function getCollectionFilters(): FilterLink[] {
-    return [...getKindCollections(), ...getSelectedCollections()].map(collection => ({
-        title: collection.title,
-        href: hrefForCollection({ collectionId: collection.id }),
-        value: collection.id,
-    }))
-}
-
-export async function getTagFilters(): Promise<FilterLink[]> {
-    const uniqueTags = await getUniqueTags()
-    return uniqueTags.map(tag => ({
-        title: tag,
-        href: hrefForTag({ tag }),
-        value: tag,
-    }))
 }
 
 export async function getMaterialFilters(): Promise<FilterLink[]> {

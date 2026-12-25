@@ -21,12 +21,6 @@ export function hrefForAssetModal({ pathname, assetId, includeHash }: {
     return `${pathname}?show=${assetId}${includeHash ? '#' + assetId : ''}`
 }
 
-export function hrefForAll({ by }: {
-    by?: 'collection' | 'tag' | 'year' | 'material',
-}) {
-    return by ? `/all?by=${by}` : '/all'
-}
-
 export function hrefForCollection({ collectionId }: {
     collectionId: string,
 }) {

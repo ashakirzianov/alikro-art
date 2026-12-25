@@ -167,10 +167,7 @@ function insertNavigationTiles(contentTiles: GalleryTile[], navigationTiles: Gal
     let contentInserted = 0
     for (let contentIdx = 0; contentIdx < contentTiles.length;) {
         const interval = intervals[navigationIdx] ?? count
-        const assetTileToTheLeft = (result[result.length - 1]?.kind ?? 'asset') === 'asset'
-        const assetTileToTheTop = (result[result.length - count]?.kind ?? 'asset') === 'asset'
-        const assetCondition = (assetTileToTheLeft && assetTileToTheTop) || true
-        if (contentInserted >= interval && navigationIdx < navigationTiles.length && assetCondition) {
+        if (contentInserted >= interval && navigationIdx < navigationTiles.length) {
             result.push(navigationTiles[navigationIdx])
             navigationIdx++
             contentInserted = 0

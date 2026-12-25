@@ -61,7 +61,7 @@ function AssetTileView({ tile, pathname }: {
     pathname: string,
 }) {
     return (
-        <div id={tile.asset.id} className="flex flex-col break-inside-avoid-column">
+        <div id={tile.asset.id} className="flex flex-col">
             <OpenWorkLink assetId={tile.asset.id} pathname={pathname}>
                 <AssetImage asset={tile.asset} sizes="25vw" />
             </OpenWorkLink>
