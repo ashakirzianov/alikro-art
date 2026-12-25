@@ -96,12 +96,6 @@ function WorkModalImpl({
 
     function stopPropagation(e: React.MouseEvent) { e.stopPropagation() }
 
-    const imageStyle: React.CSSProperties = {
-        objectFit: 'contain',
-        maxWidth: '100svw',
-        maxHeight: '100svh',
-    }
-
     return <Modal onDismiss={dismiss}>
         <Carousel
             count={n}
@@ -111,7 +105,7 @@ function WorkModalImpl({
                 const cellAsset = assets[idx]
                 const cellLink = hrefForAsset({ assetId: cellAsset.id, pathname })
                 return <Link href={cellLink} onClick={stopPropagation}>
-                    <AssetImage asset={cellAsset} sizes="100vw" style={imageStyle} loading={nearCurrent ? 'eager' : 'lazy'} />
+                    <ProgressiveImage asset={cellAsset} loading={nearCurrent ? 'eager' : 'lazy'} />
                 </Link>
             }}
         />
@@ -187,6 +181,35 @@ function WorkModalImpl({
         </div>}
 
     </Modal>
+}
+
+const FADE_MS = 200
+
+// The tile's variant, already in the browser's cache, shows until the full-size one has faded in over it
+function ProgressiveImage({ asset, loading }: {
+    asset: AssetMetadata,
+    loading: 'lazy' | 'eager',
+}) {
+    const [isLoaded, setIsLoaded] = useState(false)
+    const style: React.CSSProperties = {
+        gridArea: '1 / 1',
+        objectFit: 'contain',
+        maxWidth: '100svw',
+        maxHeight: '100svh',
+    }
+    return <span className="grid">
+        <AssetImage asset={asset} sizes="25vw" loading={loading} alt="" style={{
+            ...style,
+            // Hidden once covered: some works are transparent
+            visibility: isLoaded ? 'hidden' : 'visible',
+            transition: `visibility 0s ${FADE_MS}ms`,
+        }} />
+        <AssetImage asset={asset} sizes="100vw" loading={loading} onLoad={() => setIsLoaded(true)} style={{
+            ...style,
+            opacity: isLoaded ? 1 : 0,
+            transition: `opacity ${FADE_MS}ms`,
+        }} />
+    </span>
 }
 
 function RoundButton({ href, label, className, onClick, children }: {
