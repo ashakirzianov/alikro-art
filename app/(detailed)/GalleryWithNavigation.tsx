@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { AssetImage } from "@/app/AssetImage"
-import { hrefForAssetModal } from "@/shared/href"
 import { AssetDescription } from "./AssetDescription"
+import { OpenWorkLink } from "./OpenWorkLink"
 import { clsx } from "clsx"
 import { GalleryTile, GalleryTileAsset, GalleryTileNavigation, GalleryTileSection } from "./tiles"
 
@@ -60,15 +60,11 @@ function AssetTileView({ tile, pathname }: {
     tile: GalleryTileAsset,
     pathname: string,
 }) {
-    const href = hrefForAssetModal({
-        pathname,
-        assetId: tile.asset.id,
-    })
     return (
         <div id={tile.asset.id} className="flex flex-col break-inside-avoid-column">
-            <Link href={href} scroll={false} className="block">
+            <OpenWorkLink assetId={tile.asset.id} pathname={pathname}>
                 <AssetImage asset={tile.asset} sizes="25vw" />
-            </Link>
+            </OpenWorkLink>
             <span className="text-xs text-accent block overflow-hidden min-w-0 wrap-break-word">
                 <AssetDescription asset={tile.asset} pathname={pathname} responsive />
             </span>

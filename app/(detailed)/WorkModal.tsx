@@ -2,8 +2,8 @@
 import { AssetMetadata } from "@/shared/asset"
 import { Modal } from "@/app/(detailed)/Modal"
 import { AssetImage } from "@/app/AssetImage"
-import { useRouter, useSearchParams } from "next/navigation"
-import React, { Suspense, useCallback, useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { hrefForConsole, hrefForAssetModal, hrefForAsset, hrefForTag } from "@/shared/href"
 import Link from "next/link"
 import { useIsClient, useShowEditButton } from "@/shared/setting"
@@ -54,23 +54,37 @@ function WorkModalImpl({
     showEditButton: boolean,
 }) {
     const n = assets.length
-    const router = useRouter()
     const [showTags, setShowTags] = useState(false)
 
     const nextIdx = (assetIdx + 1) % n
     const prevIdx = (assetIdx - 1 + n) % n
     const nextLink = hrefForAssetModal({ pathname, assetId: assets[nextIdx].id })
     const prevLink = hrefForAssetModal({ pathname, assetId: assets[prevIdx].id })
-    const dismissLink = pathname
     const asset = assets[assetIdx]
     const editLink = hrefForConsole({ assetId: asset.id })
 
-    const handleIndexChange = useCallback((newIdx: number) => {
-        setShowTags(false)
-        router.push(hrefForAssetModal({ pathname, assetId: assets[newIdx].id }), { scroll: false })
-    }, [assets, pathname, router])
+    // Set once closing begins, since the view stays up for a moment: a second Escape or click would go back twice, past
+    // the gallery, and a step still settling would open the view again
+    const isDismissingRef = useRef(false)
 
-    const dismiss = useCallback(() => router.push(dismissLink, { scroll: false }), [router, dismissLink])
+    const handleIndexChange = useCallback((newIdx: number) => {
+        if (isDismissingRef.current) return
+        setShowTags(false)
+        // A step replaces the entry, keeping its marker, so Back leaves the work for the gallery
+        const href = hrefForAssetModal({ pathname, assetId: assets[newIdx].id })
+        window.history.replaceState({ gallery: window.history.state?.gallery }, '', href)
+    }, [assets, pathname])
+
+    const dismiss = useCallback(() => {
+        if (isDismissingRef.current) return
+        isDismissingRef.current = true
+        // OpenWorkLink marks the entries that have the gallery behind them; a shared link or the slideshow has none
+        if (window.history.state?.gallery === pathname) {
+            window.history.back()
+        } else {
+            window.history.replaceState(null, '', pathname)
+        }
+    }, [pathname])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
@@ -138,7 +152,7 @@ function WorkModalImpl({
         </div>
 
         {/* Close button */}
-        <RoundButton href={dismissLink} label="Close modal" className="absolute top-4 right-4" onClick={(e) => { e.preventDefault(); e.stopPropagation(); dismiss() }}>
+        <RoundButton href={pathname} label="Close modal" className="absolute top-4 right-4" onClick={(e) => { e.preventDefault(); e.stopPropagation(); dismiss() }}>
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
