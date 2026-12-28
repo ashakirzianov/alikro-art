@@ -1,7 +1,9 @@
 'use client'
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from "react"
 
 const PRELOAD_BUFFER = 3
+// More than a fling can pass before the other cells are drawn
+const OPENING_BUFFER = 12
 const SCROLL_SETTLE_MS = 120
 
 export function Carousel({
@@ -25,6 +27,13 @@ export function Carousel({
     // Track whether the last index change came from scrolling, so the
     // external sync effect doesn't fight with us.
     const scrollOriginRef = useRef(false)
+
+    // Opening draws only the cells near the current one, so that it is as quick from a gallery of 600 works as from
+    // one of 60. The others follow at once, in a transition, so that a fling never meets an empty cell.
+    const [isFilled, setIsFilled] = useState(false)
+    useEffect(() => {
+        startTransition(() => setIsFilled(true))
+    }, [])
 
     // Hide the carousel until the scroll position is set correctly
     const [positioned, setPositioned] = useState(currentIndex === 0)
@@ -121,8 +130,9 @@ export function Carousel({
                 visibility: positioned ? 'visible' : 'hidden',
             }}
         >
-            {Array.from({ length: count }, (_, idx) => (
-                <div key={idx} style={{
+            {Array.from({ length: count }, (_, idx) => {
+                const distance = Math.abs(idx - visualIndex)
+                return <div key={idx} style={{
                     flex: '0 0 100%',
                     scrollSnapAlign: 'start',
                     display: 'flex',
@@ -130,9 +140,9 @@ export function Carousel({
                     alignItems: 'center',
                     position: 'relative',
                 }}>
-                    {renderCell(idx, Math.abs(idx - visualIndex) <= PRELOAD_BUFFER)}
+                    {(distance <= OPENING_BUFFER || isFilled) && renderCell(idx, distance <= PRELOAD_BUFFER)}
                 </div>
-            ))}
+            })}
         </div>
     </>
 }
