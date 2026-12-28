@@ -6,9 +6,11 @@ import { Slider } from "./Slider"
 import { AssetMetadata } from "@/shared/asset"
 import { DynamicLayout } from './DynamicLayout'
 import { useAspectRatio } from '@/shared/aspect'
+import { allSlides } from '@/shared/slide'
 
 export const ClientsideSlideshow = dynamic(() => Promise.resolve(Slideshow), {
     ssr: false,
+    loading: FirstTitle,
 })
 
 export type SlideData = {
@@ -80,6 +82,14 @@ function Slideshow({ slides }: {
                 }
             </Slider>
         </div>
+    </div>
+}
+
+// In the page's HTML, where the first slide will draw the same title, so that the landing isn't blank until its scripts run
+function FirstTitle() {
+    const { title, href } = allSlides()[0]
+    return <div style={{ height: '100svh' }}>
+        <TextSlide text={title} href={href} />
     </div>
 }
 
