@@ -36,7 +36,7 @@ Run `npm run build` after a change and fix any errors before presenting the work
 - **Routes**:
   - `app/(detailed)/` — the main gallery: filtering, navigation, and an expanded work modal.
   - `app/(slideshow)/` — slideshow and grid presentation.
-  - `app/api/` — `og` (OpenGraph images) and `revalidate` (monore's hook, checked by its bearer token, which revalidates `cms-content`).
+  - `app/api/` — `og` (OpenGraph images: the build makes those of collections, tags and years, a material's is made on its first request; `og-prerender`, `og-image-format`) and `revalidate` (monore's hook, checked by its bearer token, which revalidates `cms-content`).
 - **Shared logic**: `shared/` holds the CMS client, the asset (work), tag and collection types, metadata helpers, query parsing and small utilities. Frontend code reads from `shared/` rather than reimplementing fetches.
 
 ## Environment
