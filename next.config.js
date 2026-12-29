@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     cacheComponents: true,
+    experimental: {
+        // Each preview the build renders (app/api/og) fetches ~15 images from monore at once: at most two renders together
+        staticGenerationMaxConcurrency: 2,
+    },
     images: {
         minimumCacheTTL: 2678400, // 31 days
         // The widths monore's variants have (`snapWidths` in app/AssetImage.tsx), with 32 and 64 for the social icons:

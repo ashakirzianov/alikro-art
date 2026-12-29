@@ -1,8 +1,11 @@
+import { cacheLife, cacheTag } from "next/cache"
 import { ImageResponse } from "next/og"
 import sharp from "sharp"
 import { assetAlt, AssetMetadata } from "@/shared/asset"
 import { assetHeight, assetWidth } from "@/shared/asset"
+import { allCollections } from "@/shared/collection"
 import { imageSrc } from "@/shared/image"
+import { getAssetsForCollection, getUniqueTags, getUniqueYears } from "@/shared/metadataStore"
 import { getTiles } from "@/app/(detailed)/tiles"
 
 const WIDTH = 1200
@@ -10,15 +13,47 @@ const HEIGHT = 600
 // The widths xaxis serves variants at; a placed image fetches the smallest one that covers it
 const VARIANT_WIDTHS = [96, 160, 320, 480, 640, 768, 960, 1200, 1600, 1920, 2560]
 const IMAGE_TIMEOUT_MS = 10_000
-// Rendering ~15 images through satori exceeds Vercel's 10s default
+// For the renders on demand: ~15 images through satori can exceed Vercel's 10s default
 export const maxDuration = 60
 
+// The galleries whose previews the build renders. Materials are left to their first request:
+// they are as many as the rest together, and each render fetches ~15 images from monore.
+export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
+  const collections = await Promise.all(allCollections().map(async ({ id }) => ({
+    id,
+    assets: await getAssetsForCollection(id),
+  })))
+  const tags = await getUniqueTags()
+  const years = await getUniqueYears()
+  return [
+    ...collections.filter(({ assets }) => assets.length > 0).map(({ id }) => [id]),
+    ...tags.map(tag => ['tag', tag]),
+    ...years.map(year => ['year', `${year}`]),
+  ].map(slug => ({ slug }))
+}
+
 export async function GET(
-  request: Request,
+  _request: Request,
   { params }: { params: Promise<{ slug: string[] }> },
 ) {
   const { slug } = await params
+  const image = await renderOgImage(slug)
+  if (image === undefined) {
+    return new Response('Not found', { status: 404 })
+  }
+  return new Response(image, { headers: { 'content-type': 'image/jpeg' } })
+}
+
+// The preview of a gallery as a JPEG, or undefined when the gallery has no works.
+// Throws when an image is missing, so neither a build nor the cache stores a preview with a gap.
+async function renderOgImage(slug: string[]): Promise<Uint8Array<ArrayBuffer> | undefined> {
+  'use cache'
+  cacheLife('max')
+  cacheTag('cms-content')
   const assets = await assetsForSlug(slug)
+  if (assets.length === 0) {
+    return undefined
+  }
   const lines = computeLines({
     assets,
     fractions: [40, 45, 15],
@@ -29,32 +64,22 @@ export async function GET(
   const images = await Promise.all(lines.map(line => Promise.all(
     line.assets.map(asset => imageForAsset({ asset, height: line.height })),
   )))
-  const isComplete = images.every(line => line.every(image => image.dataUri !== undefined))
-  return new ImageResponse(
+  const png = await new ImageResponse(
     <Preview lines={lines.map((line, index) => ({
       height: line.height,
       images: images[index],
     }))} />,
-    {
-      width: WIDTH,
-      height: HEIGHT,
-      headers: {
-        // Lowercase, so it replaces ImageResponse's default rather than joining it.
-        // The render is expensive, so let the CDN serve it rather than recompute per crawl,
-        // unless an image is missing: then the next request should try again
-        'cache-control': isComplete
-          ? 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400'
-          : 'no-store',
-      },
-    },
-  )
+    { width: WIDTH, height: HEIGHT },
+  ).arrayBuffer()
+  // Few works leave part of the canvas transparent, which a JPEG would show black
+  return new Uint8Array(await sharp(png).flatten({ background: '#fff' }).jpeg({ quality: 80 }).toBuffer())
 }
 
 type PlacedImage = {
   asset: AssetMetadata,
   width: number,
-  // A JPEG data URI, or undefined when the image could not be fetched or converted
-  dataUri: string | undefined,
+  // A JPEG data URI
+  dataUri: string,
 }
 
 async function assetsForSlug(slug: string[]): Promise<AssetMetadata[]> {
@@ -110,10 +135,6 @@ function AssetLine({ images, height, }: {
       gap: '0 0 0 0',
     }}>
       {images.map(({ asset, width, dataUri }) => {
-        if (dataUri === undefined) {
-          // Keep the slot, so one missing image doesn't shift the rest of the line
-          return <div key={asset.id} style={{ display: 'flex', height, width }} />
-        }
         // eslint-disable-next-line @next/next/no-img-element
         return <img
           key={asset.id}
@@ -139,20 +160,14 @@ async function imageForAsset({ asset, height }: {
   const width = Math.ceil(assetWidth(asset) * (height / assetHeight(asset)))
   const variantWidth = VARIANT_WIDTHS.find(w => w >= width) ?? VARIANT_WIDTHS[VARIANT_WIDTHS.length - 1]
   const url = imageSrc({ src: asset.src, width: variantWidth })
-  try {
-    // The timeout covers reading the body too
-    const res = await fetch(url, { signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS) })
-    if (!res.ok) {
-      console.error(`OG image fetch failed: ${res.status} ${url}`)
-      return { asset, width, dataUri: undefined }
-    }
-    const webp = Buffer.from(await res.arrayBuffer())
-    const jpeg = await sharp(webp).jpeg({ quality: 80 }).toBuffer()
-    return { asset, width, dataUri: `data:image/jpeg;base64,${jpeg.toString('base64')}` }
-  } catch (error) {
-    console.error(`OG image conversion failed: ${url}`, error)
-    return { asset, width, dataUri: undefined }
+  // The timeout covers reading the body too
+  const res = await fetch(url, { signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS) })
+  if (!res.ok) {
+    throw new Error(`OG image fetch failed: ${res.status} ${url}`)
   }
+  const webp = Buffer.from(await res.arrayBuffer())
+  const jpeg = await sharp(webp).jpeg({ quality: 80 }).toBuffer()
+  return { asset, width, dataUri: `data:image/jpeg;base64,${jpeg.toString('base64')}` }
 }
 
 function computeLines({

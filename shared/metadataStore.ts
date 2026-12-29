@@ -46,6 +46,11 @@ export async function getUniqueMaterials() {
     return getUniquePropertyValues('material')
 }
 
+export async function getUniqueTags(): Promise<string[]> {
+    const assets = await getAllAssetsMetadata()
+    return Array.from(new Set(assets.flatMap(asset => asset.tags ?? [])))
+}
+
 export async function getAssetMetadata(id: string) {
     const assets = await getAllAssetsMetadata()
     return assets.find(asset => asset.id === id)

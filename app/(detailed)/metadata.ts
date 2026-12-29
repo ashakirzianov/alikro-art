@@ -90,6 +90,7 @@ function metadataForCollection({
 }) {
     const images = [{
         url: `/api/og${pathname}`,
+        type: 'image/jpeg',
         alt: title,
     }]
     return {
