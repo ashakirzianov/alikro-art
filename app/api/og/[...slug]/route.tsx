@@ -12,7 +12,8 @@ const WIDTH = 1200
 const HEIGHT = 600
 // The widths xaxis serves variants at; a placed image fetches the smallest one that covers it
 const VARIANT_WIDTHS = [96, 160, 320, 480, 640, 768, 960, 1200, 1600, 1920, 2560]
-const IMAGE_TIMEOUT_MS = 10_000
+// Covers the wait too: monore makes the variants it lacks one at a time, and a render asks for up to ~35
+const IMAGE_TIMEOUT_MS = 30_000
 // For the renders on demand: ~15 images through satori can exceed Vercel's 10s default
 export const maxDuration = 60
 

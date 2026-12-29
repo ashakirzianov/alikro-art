@@ -2,8 +2,12 @@
 const nextConfig = {
     cacheComponents: true,
     experimental: {
-        // Each preview the build renders (app/api/og) fetches ~15 images from monore at once: at most two renders together
-        staticGenerationMaxConcurrency: 2,
+        // Each preview the build renders (app/api/og) asks monore for up to ~35 images at once, and monore makes
+        // the variants it lacks one at a time: one worker (the page count is far under the minimum for a second),
+        // one render at a time, and three attempts, since a preview missing an image fails the build
+        staticGenerationMinPagesPerWorker: 1000,
+        staticGenerationMaxConcurrency: 1,
+        staticGenerationRetryCount: 3,
     },
     images: {
         minimumCacheTTL: 2678400, // 31 days
