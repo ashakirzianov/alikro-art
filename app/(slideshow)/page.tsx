@@ -1,13 +1,13 @@
 import { AssetMetadata } from "@/shared/asset"
-import { getAssetsForSlideshow } from "@/shared/metadataStore"
+import { getAbout, getAssetsForSlideshow } from "@/shared/metadataStore"
 import { allSlides, Slide } from "@/shared/slide"
 import { SlideData, ClientsideSlideshow } from "./Slideshow"
 import { assetsForQuery } from "@/shared/query"
 
 export default async function Page() {
-    const assets = await getAssetsForSlideshow()
+    const [assets, about] = await Promise.all([getAssetsForSlideshow(), getAbout()])
     const slides = buildSlides(assets, allSlides())
-    return <ClientsideSlideshow slides={slides} />
+    return <ClientsideSlideshow slides={slides} links={about.links} />
 }
 
 const MIN_ASSETS_PER_SLIDE = 10

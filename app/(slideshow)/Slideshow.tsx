@@ -4,6 +4,7 @@ import { ReactNode, useMemo, useRef } from "react"
 import { BehanceLink, InstagramLink, MailLink } from "@/app/(detailed)/about/SocialLinks"
 import { Slider } from "./Slider"
 import { AssetMetadata } from "@/shared/asset"
+import type { SocialLinks } from "@/shared/cms"
 import { DynamicLayout } from './DynamicLayout'
 import { useAspectRatio } from '@/shared/aspect'
 import { allSlides } from '@/shared/slide'
@@ -19,8 +20,9 @@ export type SlideData = {
     href: string,
     includeLinks?: boolean,
 }
-function Slideshow({ slides }: {
+function Slideshow({ slides, links }: {
     slides: SlideData[],
+    links: SocialLinks,
 }) {
     const sliderRef = useRef<HTMLDivElement>(null)
     const aspect = useAspectRatio()
@@ -32,21 +34,21 @@ function Slideshow({ slides }: {
         }))
     ), [slides])
     const corner = <div className="flex flex-row">
-        <div className="bg-accent hover:bg-white">
+        {links.instagram && <div className="bg-accent hover:bg-white">
             <div className="p-4 invert brightness-0 hover:invert-0 hover:brightness-0">
-                <InstagramLink />
+                <InstagramLink href={links.instagram} />
             </div>
-        </div>
-        <div className="bg-accent hover:bg-white">
+        </div>}
+        {links.behance && <div className="bg-accent hover:bg-white">
             <div className="p-4 invert brightness-0 hover:invert-0 hover:brightness-0">
-                <BehanceLink />
+                <BehanceLink href={links.behance} />
             </div>
-        </div>
-        <div className="bg-accent hover:bg-white">
+        </div>}
+        {links.email && <div className="bg-accent hover:bg-white">
             <div className="p-4 invert brightness-0 hover:invert-0 hover:brightness-0">
-                <MailLink />
+                <MailLink email={links.email} />
             </div>
-        </div>
+        </div>}
     </div>
     return <div style={{
         display: 'grid',

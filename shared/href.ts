@@ -54,3 +54,8 @@ export function hrefForConsole({ assetId }: {
         ? `${base}/alikro-art/works/${assetId}.md`
         : `${base}/alikro-art/works`
 }
+
+// The About page's file in xaxis
+export function hrefForAboutSource(): string {
+    return `${process.env.NEXT_PUBLIC_XAXIS_URL}/alikro-art/site/about.md`
+}

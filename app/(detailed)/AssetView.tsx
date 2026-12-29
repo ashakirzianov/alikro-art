@@ -1,6 +1,6 @@
 import { AssetImage } from "@/app/AssetImage"
 import { AssetMetadata } from "@/shared/asset"
-import { hrefForTag } from "@/shared/href"
+import { hrefForConsole, hrefForTag } from "@/shared/href"
 import Link from "next/link"
 import { AssetDescription } from "./AssetDescription"
 import { EditLink } from "./EditLink"
@@ -36,7 +36,7 @@ export function AssetView({
             }
             )}
         </div>}
-        <EditLink asset={asset} />
+        <EditLink href={hrefForConsole({ assetId: asset.id })} />
         <Link href={pathname} className="text-accent hover:underline">
             back to gallery
         </Link>

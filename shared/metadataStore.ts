@@ -5,7 +5,7 @@ import {
     AssetQuery, assetsForQuery,
     year as yearQuery, material as materialQuery, tag as tagQuery,
 } from './query'
-import { fetchAllAssetMetadata } from './cms'
+import { fetchAbout, fetchAllAssetMetadata } from './cms'
 import { collectionForId } from './collection'
 import { cacheLife, cacheTag } from 'next/cache'
 import { preproccessAssets } from './preprocess'
@@ -54,6 +54,13 @@ export async function getUniqueTags(): Promise<string[]> {
 export async function getAssetMetadata(id: string) {
     const assets = await getAllAssetsMetadata()
     return assets.find(asset => asset.id === id)
+}
+
+export async function getAbout() {
+    'use cache'
+    cacheLife('max')
+    cacheTag('cms-content')
+    return fetchAbout()
 }
 
 async function getUniquePropertyValues<P extends keyof AssetMetadata>(property: P): Promise<AssetMetadata[P][]> {

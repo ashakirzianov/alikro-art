@@ -1,32 +1,37 @@
 import Image from "next/image"
 import Link from "next/link"
+import type { SocialLinks as Links } from "@/shared/cms"
 
-export function SocialLinks({ size = 32 }: {
+export function SocialLinks({ links, size = 32 }: {
+    links: Links,
     size?: number,
 }) {
     return <>
-        <InstagramLink size={size} />
-        <BehanceLink size={size} />
-        <MailLink size={size} />
+        {links.instagram && <InstagramLink href={links.instagram} size={size} />}
+        {links.behance && <BehanceLink href={links.behance} size={size} />}
+        {links.email && <MailLink email={links.email} size={size} />}
     </>
 }
 
-export function InstagramLink({ size = 32 }: {
+export function InstagramLink({ href, size = 32 }: {
+    href: string,
     size?: number,
 }) {
-    return <IconLink href="https://www.instagram.com/alikro/" src="/icons/instagram.png" alt="Instagram" size={size} />
+    return <IconLink href={href} src="/icons/instagram.png" alt="Instagram" size={size} />
 }
 
-export function BehanceLink({ size = 32 }: {
+export function BehanceLink({ href, size = 32 }: {
+    href: string,
     size?: number,
 }) {
-    return <IconLink href="https://www.behance.net/AlinaKro" src="/icons/behance.png" alt="Behance" size={size} />
+    return <IconLink href={href} src="/icons/behance.png" alt="Behance" size={size} />
 }
 
-export function MailLink({ size = 32 }: {
+export function MailLink({ email, size = 32 }: {
+    email: string,
     size?: number,
 }) {
-    return <IconLink href="mailto:alinkakro@gmail.com" src="/icons/mail.png" alt="Mail" size={size} />
+    return <IconLink href={`mailto:${email}`} src="/icons/mail.png" alt="Mail" size={size} />
 }
 
 function IconLink({ href, src, alt, size }: {
