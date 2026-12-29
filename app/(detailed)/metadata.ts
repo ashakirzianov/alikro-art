@@ -1,7 +1,6 @@
 import { assetDescription } from "@/shared/asset"
-import { collectionForId } from "@/shared/collection"
 import { imageSrc } from "@/shared/image"
-import { getAssetMetadata } from "@/shared/metadataStore"
+import { getAssetMetadata, getCollection } from "@/shared/metadataStore"
 
 export async function generateMetadataForAssetId(assetId: string) {
     const asset = await getAssetMetadata(assetId)
@@ -68,12 +67,9 @@ export async function generateMetadataForYear(year: string) {
 }
 
 export async function generateMetadataForCollectionId(collectionId: string) {
-    let title = 'Not found'
-    let description = 'Not found'
-    const collectionMetadata = collectionForId(collectionId)
-    if (collectionMetadata !== undefined) {
-        title = collectionMetadata.title
-        description = collectionMetadata.description
+    const { title, description } = await getCollection(collectionId) ?? {
+        title: 'Not found',
+        description: 'Not found',
     }
     return metadataForCollection({
         title, description,
@@ -85,7 +81,7 @@ function metadataForCollection({
     title, description, pathname,
 }: {
     title: string,
-    description: string,
+    description: string | undefined,
     pathname: string,
 }) {
     const images = [{

@@ -3,8 +3,7 @@ import { getTiles } from "@/app/(detailed)/tiles"
 import { Gallery } from "@/app/(detailed)/Gallery"
 import { AssetView } from "@/app/(detailed)/AssetView"
 import { generateMetadataForMaterial, generateMetadataForTag, generateMetadataForYear, generateMetadataForAssetId } from "@/app/(detailed)/metadata"
-import { collectionForId } from "@/shared/collection"
-import { getAssetMetadata } from "@/shared/metadataStore"
+import { getAssetMetadata, getCollection } from "@/shared/metadataStore"
 
 type Props = {
     filter: string,
@@ -44,7 +43,7 @@ export default async function Page({
     const { filter, value } = await params
     const decodedValue = decodeURIComponent(value)
 
-    if (isKindFilter(filter)) {
+    if (await getCollection(decodeURIComponent(filter)) !== undefined) {
         const asset = await getAssetMetadata(decodedValue)
         if (!asset) {
             return notFound()
@@ -66,8 +65,4 @@ export default async function Page({
         tiles={tiles}
         pathname={pathname}
     />
-}
-
-function isKindFilter(filter: string): boolean {
-    return collectionForId(filter) !== undefined
 }

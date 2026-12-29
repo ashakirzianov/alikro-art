@@ -1,4 +1,5 @@
 import { AssetMetadata } from "./asset"
+import { Collection } from "./collection"
 
 // Get all released works from xaxis
 export async function fetchAllAssetMetadata(): Promise<AssetMetadata[]> {
@@ -49,6 +50,23 @@ export async function fetchAbout(): Promise<About> {
             email: links.email ?? undefined,
         },
     }
+}
+
+// Get the collections from xaxis, in their order. It throws on every failure, as the works' read does
+export async function fetchCollections(): Promise<Collection[]> {
+    const { url, key } = worksEndpoint()
+    const res = await fetchRetryingRefusals({ url: new URL('collections', url).href, key })
+    if (!res.ok) {
+        throw new Error(`Fetching collections failed: ${res.status} ${res.statusText}`)
+    }
+    const collections: CollectionAnswer[] = await res.json()
+    return collections.map(({ id, title, description, kind, tag }) => ({
+        id,
+        title,
+        description: description ?? undefined,
+        kind: kind ?? undefined,
+        tag: tag ?? undefined,
+    }))
 }
 
 function worksEndpoint() {
@@ -113,6 +131,15 @@ type AboutAnswer = {
         behance: string | null,
         email: string | null,
     },
+}
+
+// The shape `api/collections` answers a list of, never an empty one: absent values are `null`
+type CollectionAnswer = {
+    id: string,
+    title: string,
+    description: string | null,
+    kind: string | null,
+    tag: string | null,
 }
 
 // A work without `src` has no public image, so the site cannot show it

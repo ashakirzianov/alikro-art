@@ -3,9 +3,9 @@ import { ImageResponse } from "next/og"
 import sharp from "sharp"
 import { assetAlt, AssetMetadata } from "@/shared/asset"
 import { assetHeight, assetWidth } from "@/shared/asset"
-import { allCollections } from "@/shared/collection"
+import { all } from "@/shared/collection"
 import { imageSrc } from "@/shared/image"
-import { getAssetsForCollection, getUniqueTags, getUniqueYears } from "@/shared/metadataStore"
+import { getCollections, getUniqueTags, getUniqueYears } from "@/shared/metadataStore"
 import { getTiles } from "@/app/(detailed)/tiles"
 
 const WIDTH = 1200
@@ -20,14 +20,12 @@ export const maxDuration = 60
 // The galleries whose previews the build renders. Materials are left to their first request:
 // they are as many as the rest together, and each render fetches ~15 images from monore.
 export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
-  const collections = await Promise.all(allCollections().map(async ({ id }) => ({
-    id,
-    assets: await getAssetsForCollection(id),
-  })))
+  const collections = await getCollections()
   const tags = await getUniqueTags()
   const years = await getUniqueYears()
   return [
-    ...collections.filter(({ assets }) => assets.length > 0).map(({ id }) => [id]),
+    [all.id],
+    ...collections.map(({ id }) => [id]),
     ...tags.map(tag => ['tag', tag]),
     ...years.map(year => ['year', `${year}`]),
   ].map(slug => ({ slug }))

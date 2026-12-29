@@ -1,12 +1,12 @@
 import Link from "next/link"
-import { getKindCollections } from "@/shared/collection"
 import { hrefForCollection } from "@/shared/href"
+import { getKindCollections } from "@/shared/metadataStore"
 
-export default function NotFound() {
-    const collections = getKindCollections()
+export default async function NotFound() {
+    const collections = await getKindCollections()
     const links = [
         { title: 'all', href: '/all' },
-        ...collections.map(c => ({ title: c.id, href: hrefForCollection({ collectionId: c.id }) })),
+        ...collections.map(c => ({ title: c.title, href: hrefForCollection({ collectionId: c.id }) })),
     ]
     return (
         <div className="flex flex-col items-center text-accent text-2xl sm:text-5xl mt-4">

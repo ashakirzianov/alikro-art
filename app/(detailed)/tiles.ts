@@ -1,7 +1,7 @@
 import { AssetMetadata } from "@/shared/asset"
 import { hrefForAbout, hrefForSlideshow } from "@/shared/href"
 import { getAssetsForFilter, getMaterialFilters, getYearFilters } from "./filters"
-import { getKindCollections, getSelectedCollections } from "@/shared/collection"
+import { getKindCollections, getSelectedCollections } from "@/shared/metadataStore"
 import { hrefForCollection } from "@/shared/href"
 
 export type GalleryTile = GalleryTileAsset | GalleryTileSection | GalleryTileNavigation
@@ -39,12 +39,13 @@ export async function getTiles(filter: string, value: string | undefined): Promi
     }
 }
 
-function isSelectedCollection(id: string): boolean {
-    return getSelectedCollections().some(c => c.id === id)
+async function isSelectedCollection(id: string): Promise<boolean> {
+    const collections = await getSelectedCollections()
+    return collections.some(c => c.id === id)
 }
 
 async function tilesForCollection(id: string): Promise<GalleryTile[]> {
-    if (isSelectedCollection(id)) {
+    if (await isSelectedCollection(id)) {
         return tilesForSelected(id)
     }
     return tilesForKind(id)
@@ -60,10 +61,10 @@ async function tilesForKind(kind: string): Promise<GalleryTile[]> {
         asset,
     }))
     const navigation = [
-        getKindNavigationTile(kind),
+        await getKindNavigationTile(kind),
         getMainPageTile(),
         await getYearNavigationTile(undefined),
-        getSelectedNavigationTile(undefined),
+        await getSelectedNavigationTile(undefined),
         await getMaterialNavigationTile(undefined),
         getAboutTile(),
     ]
@@ -81,9 +82,9 @@ async function tilesForSelected(id: string): Promise<GalleryTile[]> {
         asset,
     }))
     const navigation: GalleryTile[] = [
-        getSelectedNavigationTile(id),
+        await getSelectedNavigationTile(id),
         getMainPageTile(),
-        getKindNavigationTile(undefined),
+        await getKindNavigationTile(undefined),
         await getYearNavigationTile(undefined),
         await getMaterialNavigationTile(undefined),
         getAboutTile(),
@@ -126,8 +127,8 @@ async function tilesForYear(year: string): Promise<GalleryTile[]> {
     const navigation = [
         await getYearNavigationTile(year),
         getMainPageTile(),
-        getKindNavigationTile(undefined),
-        getSelectedNavigationTile(undefined),
+        await getKindNavigationTile(undefined),
+        await getSelectedNavigationTile(undefined),
         await getMaterialNavigationTile(undefined),
         getAboutTile(),
     ]
@@ -147,8 +148,8 @@ async function tilesForMaterial(material: string): Promise<GalleryTile[]> {
     const navigation = [
         await getMaterialNavigationTile(material),
         getMainPageTile(),
-        getKindNavigationTile(undefined),
-        getSelectedNavigationTile(undefined),
+        await getKindNavigationTile(undefined),
+        await getSelectedNavigationTile(undefined),
         await getYearNavigationTile(undefined),
         getAboutTile(),
     ]
@@ -193,8 +194,8 @@ function getMainPageTile(): GalleryTile {
     }
 }
 
-function getKindNavigationTile(selected: string | undefined): GalleryTile {
-    const collections = getKindCollections()
+async function getKindNavigationTile(selected: string | undefined): Promise<GalleryTile> {
+    const collections = await getKindCollections()
     return {
         kind: 'navigation',
         links: collections.map(collection => ({
@@ -205,8 +206,8 @@ function getKindNavigationTile(selected: string | undefined): GalleryTile {
     }
 }
 
-function getSelectedNavigationTile(selected: string | undefined): GalleryTile {
-    const collections = getSelectedCollections()
+async function getSelectedNavigationTile(selected: string | undefined): Promise<GalleryTile> {
+    const collections = await getSelectedCollections()
     return {
         kind: 'navigation',
         links: collections.map(collection => ({

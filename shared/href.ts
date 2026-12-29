@@ -24,7 +24,7 @@ export function hrefForAssetModal({ pathname, assetId, includeHash }: {
 export function hrefForCollection({ collectionId }: {
     collectionId: string,
 }) {
-    return `/${collectionId}`
+    return `/${encodeURIComponent(collectionId)}`
 }
 
 export function hrefForYear({ year }: {
@@ -58,4 +58,9 @@ export function hrefForConsole({ assetId }: {
 // The About page's file in xaxis
 export function hrefForAboutSource(): string {
     return `${process.env.NEXT_PUBLIC_XAXIS_URL}/alikro-art/site/about.md`
+}
+
+// The folder of the collections' files in xaxis
+export function hrefForCollectionsSource(): string {
+    return `${process.env.NEXT_PUBLIC_XAXIS_URL}/alikro-art/site/collections`
 }

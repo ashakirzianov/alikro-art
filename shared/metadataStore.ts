@@ -5,8 +5,8 @@ import {
     AssetQuery, assetsForQuery,
     year as yearQuery, material as materialQuery, tag as tagQuery,
 } from './query'
-import { fetchAbout, fetchAllAssetMetadata } from './cms'
-import { collectionForId } from './collection'
+import { fetchAbout, fetchAllAssetMetadata, fetchCollections } from './cms'
+import { all, Collection, isKindCollection, queryForCollection } from './collection'
 import { cacheLife, cacheTag } from 'next/cache'
 import { preproccessAssets } from './preprocess'
 
@@ -30,12 +30,36 @@ export async function getAssetsForMaterial(material: string) {
 }
 
 export async function getAssetsForCollection(collectionId: string) {
-    const collectionObject = collectionForId(collectionId)
-    if (collectionObject === undefined) {
+    const collection = await getCollection(collectionId)
+    if (collection === undefined) {
         return []
     }
-    const query = collectionObject.query
-    return getSortedAssetsForQuery(query)
+    return getSortedAssetsForQuery(queryForCollection(collection))
+}
+
+// The collections with works, in their order, without `all`. The works are matched outside the cache:
+// a revalidation serves the old works while it reads the new, and an entry made of them would stay without a new collection
+export async function getCollections(): Promise<Collection[]> {
+    const [collections, assets] = await Promise.all([getAllCollections(), getAllAssetsMetadata()])
+    return collections.filter(collection => assetsForQuery(assets, queryForCollection(collection)).length > 0)
+}
+
+export async function getKindCollections(): Promise<Collection[]> {
+    const collections = await getCollections()
+    return collections.filter(isKindCollection)
+}
+
+export async function getSelectedCollections(): Promise<Collection[]> {
+    const collections = await getCollections()
+    return collections.filter(collection => !isKindCollection(collection))
+}
+
+export async function getCollection(id: string): Promise<Collection | undefined> {
+    if (id === all.id) {
+        return all
+    }
+    const collections = await getCollections()
+    return collections.find(collection => collection.id === id)
 }
 
 export async function getUniqueYears() {
@@ -75,6 +99,13 @@ async function getSortedAssetsForQuery(query: AssetQuery) {
     const unsorted = await getAllAssetsMetadata()
     const assets = sortAssets(unsorted)
     return assetsForQuery(assets, query)
+}
+
+async function getAllCollections() {
+    'use cache'
+    cacheLife('max')
+    cacheTag('cms-content')
+    return fetchCollections()
 }
 
 async function getAllAssetsMetadata() {

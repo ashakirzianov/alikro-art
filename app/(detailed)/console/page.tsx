@@ -1,6 +1,6 @@
 'use client'
 
-import { hrefForConsole } from "@/shared/href"
+import { hrefForCollectionsSource, hrefForConsole } from "@/shared/href"
 import { useShowEditButton } from "@/shared/setting"
 
 const xaxisUrl = process.env.NEXT_PUBLIC_XAXIS_URL
@@ -16,6 +16,14 @@ export default function Page() {
             className="text-lg text-accent underline"
         >
             Open Editor
+        </a>}
+        {xaxisUrl && <a
+            href={hrefForCollectionsSource()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-lg text-accent underline"
+        >
+            Open Collections
         </a>}
         <fieldset className="flex flex-col w-full gap-6 p-6 md:p-8 border border-neutral-200">
             <legend className="text-sm uppercase tracking-wide text-neutral-500 px-2">Settings</legend>
